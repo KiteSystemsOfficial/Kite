@@ -42,10 +42,18 @@ def check(name, mode, data):
     if name == 'vm/development-public.pem':
         require(hashlib.sha256(data).hexdigest() == PIN, 'unexpected preview public key')
         return
+    if name == 'LICENSE':
+        # https://www.gnu.org/licenses/agpl-3.0.txt
+        require(hashlib.sha256(data).hexdigest() ==
+                '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0',
+                'expected the unmodified GNU AGPLv3 text')
+        return
     require(name in {'.gitignore', 'browser/init'} or path.suffix in TEXT, 'review file type')
     require(not SECRET.search(data), 'possible credential')
     require(b'\0' not in data, 'binary in source tree')
     text = data.decode('utf-8')
+    if name in {'README.md', 'Portable.md'}:
+        require('AGPL-3.0-only' in text and '](LICENSE)' in text, 'missing Kite licence notice')
     if path.suffix == '.py':
         compile(text, name, 'exec')
     if path.suffix == '.json':
@@ -76,7 +84,8 @@ def main():
         except (ValueError, SyntaxError, KeyError, TypeError) as e:
             raise SystemExit(f'{name}: {e}' if type(e) is ValueError else f'{name}: invalid source data')
         seen.add(name)
-    require(EXEC | FONTS | {'guest/packages.json', 'vm/development-public.pem'} <= seen,
+    require(EXEC | FONTS | {'guest/packages.json', 'vm/development-public.pem',
+                            'LICENSE', 'README.md', 'Portable.md'} <= seen,
             'incomplete ARM64 checkout')
     print(f'PASS  {len(seen)} indexed paths, file modes, package targets and credential patterns')
 

@@ -14,7 +14,7 @@ def export(target):
     # Include only the reviewed documents. A private file beside a licence
     # or a link into the personal profile must never travel with a preview.
     names=[*FILES,'vm/development-public.pem','vm/release.sig','vm/release.json',
-           'SHA256SUMS','Portable.md',*('notices/'+name for name in NOTICES)]
+           'SHA256SUMS','LICENSE','Portable.md',*('notices/'+name for name in NOTICES)]
     for name in names:
         src=ROOT/name
         if src.is_symlink() or not src.is_file():raise ValueError('Invalid source '+name)

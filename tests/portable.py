@@ -10,6 +10,8 @@ def check(target,mode):
     export(target)
     assert not list(target.glob('*.command'))
     assert not any((target/'vm'/name).exists() for name in ('Session','KiteGPU','KiteWiFi.app'))
+    assert (target/'LICENSE').read_bytes()==(ROOT/'LICENSE').read_bytes()
+    assert 'AGPL-3.0-only' in (target/'README.md').read_text()
     assert {p.name for p in (target/'notices').iterdir()}==set(NOTICES)
     # Import the detached copy. Nothing from the build tree may resolve its imports.
     for name in ('check','newdisk'):
