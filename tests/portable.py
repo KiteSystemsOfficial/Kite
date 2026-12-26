@@ -3,13 +3,14 @@ import os, subprocess, sys, tempfile, importlib.util, time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from session import qmp, typekeys, wait_for
-from export_portable import export
+from export_portable import export, NOTICES
 
 ROOT=Path(__file__).resolve().parents[1]
 def check(target,mode):
     export(target)
     assert not list(target.glob('*.command'))
     assert not any((target/'vm'/name).exists() for name in ('Session','KiteGPU','KiteWiFi.app'))
+    assert {p.name for p in (target/'notices').iterdir()}==set(NOTICES)
     # Import the detached copy. Nothing from the build tree may resolve its imports.
     for name in ('check','newdisk'):
         sys.modules.pop(name,None)

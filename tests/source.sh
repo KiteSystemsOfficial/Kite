@@ -3,6 +3,10 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
+python3 -IB tests/profile.py
+if [[ -e .git ]]; then
+    python3 -IB tests/preflight.py
+fi
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/kite-arm64.XXXXXXXX")"
 trap 'rm -f -- "$scratch/memory" "$scratch/policy"; rmdir "$scratch"' EXIT
 for unit in memory policy; do

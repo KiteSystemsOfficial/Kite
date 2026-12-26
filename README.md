@@ -23,6 +23,22 @@ python3 -IB tests/boot.py hvf
 
 On a Mac with nested virtualisation, `python3 -IB tests/nested.py` checks that Firefox displays a frame and attaches the page reader. The optional ARM64 VM devices in [host/macos](host/macos) provide GPU and Wi-Fi integration for local testing.
 
+## Check changes locally
+
+`bash tests/source.sh` checks memory operations, network policy, profile handling and backup recovery offline. On an ARM64 Mac it also tests the Wi-Fi adapter with simulated replies. In a Git checkout it checks staged paths, file permissions, package targets and common credential patterns. Review the staged diff as well. Pattern matching cannot detect every secret.
+
+After building the disk, run the VM checks individually with `python3 -IB tests/<name>.py`. Each uses a disposable profile.
+
+| Test | What it exercises |
+| --- | --- |
+| `session` | Local inference, a restart and the saved conversation |
+| `security` | Encrypted backup, restore, sign-in, locking and memory cleanup |
+| `integration` | Firefox page reading, Gemma and Stop, with networking off |
+| `wireless` | Simulated Wi-Fi selection and cancellation, without joining a network |
+| `connectivity` | Offline mode, restricted networking and pausing the connection |
+
+Only pass `--online` to the connectivity test when you want Kite to contact Mozilla. To rebuild the browser from the pinned packages, run `./guest/build.sh --refresh`. A release does this automatically.
+
 ## Run a signed preview
 
 The regular launcher verifies the release signature before booting. Only a maintainer with the matching external signing key can use `release.sh` with `KITE_KEY` to produce a signed preview. See [Portable.md](Portable.md) for the portable package and [notices](notices) for component licences.

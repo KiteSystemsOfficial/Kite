@@ -33,7 +33,11 @@ if not stock.exists() or '--refresh' in sys.argv:
     for f,m in sorted(spec.items()):
         if f in dirs:raise ValueError('path overlap '+f)
         add(f,m,(files/f).read_bytes())
-    add('etc/ssl/certs/ca-certificates.crt',0o100644,b'\n'.join(p.read_bytes() for p in sorted((files/'usr/share/ca-certificates').rglob('*.crt'))))
+    # Only package certificates present in this build's verified package list.
+    # A reused extraction directory can contain files from older versions.
+    certs=sorted(files/p for p in spec if p.startswith('usr/share/ca-certificates/') and p.endswith('.crt'))
+    if not certs:raise ValueError('Missing guest CA certificates')
+    add('etc/ssl/certs/ca-certificates.crt',0o100644,b'\n'.join(p.read_bytes() for p in certs))
     finish()
     subprocess.run(['zstd','-4','-T3','-f','-o',str(stock)],input=buf,check=True)
     buf.clear()

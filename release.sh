@@ -2,7 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KITE_KEY:?Set KITE_KEY to the external preview signing key path}"
-if [[ ! -f runtime/Image || ! -f runtime/fire.cpio.zst ]]; then ./guest/build.sh; fi
+# A release must reflect the current bridge, policy and package lock. Verified
+# packages are reused locally, but the runtime is rebuilt before signing.
+./guest/build.sh --refresh
 # Optional VM peripherals are built separately. Neither the kernel nor
 # the firmware links to host libraries.
 if [[ "${KITE_MAC_GPU:-auto}" != off && "$(uname -s)" == Darwin && "$(uname -m)" == arm64 && -x host/macos/device.sh ]]; then

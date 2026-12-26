@@ -92,7 +92,6 @@ static void act(const char *op,const char *a,const char *b){
             windowKey=justUsed;windowType=native;windowTask=0;
             if(native==TASKS)each(t,disk.ntask)if(eq(disk.tasks[t].title,used->arg))windowTask=t;
             if(native==CALC&&used->type!=6)set(windowInput,used->arg);
-            
         }
     }
     if(channel==FILES&&from!=FILES&&eq(op,"send")){fileFilter=0;}
@@ -588,4 +587,3 @@ void kite_main(Platform *platform){
         else if(!idleDesign()&&(!running||(io.testBrowser&&running==3)))idleCPU();
     }
 }
-
