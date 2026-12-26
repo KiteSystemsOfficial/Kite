@@ -1,0 +1,47 @@
+#!/bin/sh
+export PATH=/usr/bin:/bin
+/usr/bin/busybox --install -s /usr/bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mkdir -p /dev/shm /dev/pts /run/user/1000 /tmp/.X11-unix /var/cache/fontconfig /home/kite/Downloads
+mount -t tmpfs -o size=128m,mode=1777 tmpfs /dev/shm
+mount -t devpts devpts /dev/pts
+cp /home/kite/profile/user.js /run/user.js
+mount -t tmpfs -o size=160m tmpfs /home/kite
+mkdir -p /home/kite/Downloads /home/kite/profile
+cp /run/user.js /home/kite/profile/user.js
+chmod 1777 /tmp /tmp/.X11-unix
+chmod 700 /run/user/1000
+chown -R 1000:1000 /home/kite /run/user/1000
+ip link set lo up
+echo "Kite Linux / launching isolated Firefox session"
+if grep -q kite.net=1 /proc/cmdline; then
+    for m in virtio virtio_ring virtio_mmio failover net_failover virtio_net; do
+        if [ -f "/mods/$m.ko" ]; then insmod "/mods/$m.ko" || exit 1; fi
+    done
+    ip addr add 10.0.2.15/24 dev eth0
+    ip link set eth0 up
+    # The virtual DNS server is a /32 exception. Keep the gateway as a
+    # next hop, but prohibit connections to the host and private subnets.
+    net_ready=1
+    ip route add default via 10.0.2.2 || net_ready=0
+    ip route add 10.0.2.3/32 dev eth0 || net_ready=0
+    for subnet in 0.0.0.0/8 10.0.0.0/8 10.0.2.0/25 10.0.2.128/25 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 198.18.0.0/15 224.0.0.0/4 240.0.0.0/4; do
+        ip route add prohibit "$subnet" || net_ready=0
+    done
+    if [ "$net_ready" = 1 ]; then
+        export KITE_NET=1
+        echo "Kite / private network routes blocked"
+    else
+        ip link set eth0 down
+        echo "Kite / network policy unavailable, disconnected"
+    fi
+fi
+glib-compile-schemas /usr/share/glib-2.0/schemas
+export HOME=/home/kite USER=kite LOGNAME=kite DISPLAY=:1 XDG_RUNTIME_DIR=/run/user/1000
+export LANG=C LC_ALL=C GDK_BACKEND=x11 MOZ_ENABLE_WAYLAND=0
+export GSETTINGS_BACKEND=memory NO_AT_BRIDGE=1 MOZ_CRASHREPORTER_DISABLE=1
+/bridge
+echo 'Kite Linux / display closed'
+while true; do /usr/bin/busybox sleep 600; done

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>org.kiteos.preview.WiFi</string>
+  <key>CFBundleName</key><string>Kite Wi-Fi</string>
+  <key>CFBundleExecutable</key><string>KiteWiFi</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSLocationUsageDescription</key><string>Show nearby Wi-Fi names in Kite when you select Find networks. Kite does not ask for your coordinates.</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>Show nearby Wi-Fi names when you select Find networks in Kite.</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict></plist>
