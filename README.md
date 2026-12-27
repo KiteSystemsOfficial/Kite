@@ -1,4 +1,8 @@
-# Kite OS for ARM64
+<p align="center">
+  <a href="https://github.com/KiteSystemsOfficial"><img src="https://avatars.githubusercontent.com/u/373738345?s=256&amp;v=4" width="112" height="112" alt="Kite logo"></a>
+</p>
+
+<h1 align="center">Kite OS for ARM64</h1>
 
 Kite boots its own AArch64 kernel on QEMU’s `virt` machine. The desktop and local Gemma 4 E4B inference run directly on Kite. Opening Firefox starts a separate ARM64 Linux guest under Kite’s hypervisor.
 
